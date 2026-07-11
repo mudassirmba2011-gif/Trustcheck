@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustCheck V2</title>
+  <style>
+    :root{
+      --bg:#050816;
+      --panel:#0f172a;
+      --card:#111827;
+      --card2:#1f2937;
+      --line:rgba(255,255,255,.08);
+      --text:#fff;
+      --muted:#cbd5e1;
+      --red:#ef4444;
+      --red2:#b91c1c;
+      --green:#16a34a;
+      --amber:#f59e0b;
+      --danger:#991b1b;
+      --safe:#065f46;
+      --warn:#92400e;
+      --shadow:0 18px 40px rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box;font-family:Arial,sans-serif}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at top right, rgba(239,68,68,.18), transparent 25%),
+        linear-gradient(135deg, #020617, #111827 60%, #3f0d0d);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .phone{
+      max-width:460px;
+      margin:0 auto;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      background:transparent;
+    }
+
+    .topbar{
+      position:sticky; top:0; z-index:20;
+      backdrop-filter: blur(10px);
+      background:rgba(5,8,22,.72);
+      border-bottom:1px solid var(--line);
+      padding:14px 16px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--red),var(--red2));
+      box-shadow:var(--shadow); font-size:20px;
+    }
+    .brand h1{margin:0;font-size:20px}
+    .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+    .top-chip{
+      padding:10px 12px;border-radius:999px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+      color:#fecaca;font-weight:bold;font-size:12px;
+    }
+
+    .content{
+      padding:14px 14px 94px;
+      display:flex; flex-direction:column; gap:14px;
+    }
+
+    .page{display:none}
+    .page.active{display:block}
+
+    .hero{
+      background:rgba(17,24,39,.94);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+    .hero h2{margin:0 0 8px;font-size:26px;color:#fca5a5}
+    .hero p{margin:0;color:var(--muted);line-height:1.6}
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+
+    .card{
+      background:rgba(17,24,39,.94);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:16px;
+      box-shadow:var(--shadow);
+    }
+    .card h3{margin:0 0 10px;color:#fecaca;font-size:18px}
+    .muted{color:var(--muted);line-height:1.6;font-size:14px}
+
+    .stat{
+      text-align:center;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+    }
+    .stat .num{
+      display:block;
+      font-size:28px;
+      font-weight:bold;
+      color:var(--red);
+      margin-bottom:6px;
+    }
+    .stat .label{color:var(--muted);font-size:13px}
+
+    .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .badge{
+      padding:8px 12px;border-radius:999px;font-size:12px;font-weight:bold;
+      background:#1f2937;border:1px solid var(--line);color:#fff;
+    }
+    .badge.red{background:rgba(239,68,68,.18);color:#fecaca}
+    .badge.green{background:rgba(34,197,94,.18);color:#bbf7d0}
+    .badge.amber{background:rgba(245,158,11,.18);color:#fde68a}
+
+    .section-title{
+      margin:4px 2px 0;
+      color:#fca5a5;
+      font-size:18px;
+      font-weight:bold;
+    }
+
+    textarea,input,select{
+      width:100%;
+      margin-top:10px;
+      padding:15px;
+      border:none; outline:none;
+      border-radius:16px;
+      background:#f8fafc;
+      color:#111827;
+      font-size:15px;
+    }
+    textarea{min-height:200px;resize:vertical}
+
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+    .btn{
+      width:100%;
+      margin-top:12px;
+      padding:14px 16px;
+      border:none;border-radius:16px;
+      background:linear-gradient(135deg,var(--red),var(--red2));
+      color:#fff;font-size:15px;font-weight:bold;cursor:pointer;
+      transition:.2s;
+    }
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+    .btn.secondary{background:#273244}
+
+    .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .examples button{
+      border:none;cursor:pointer;
+      padding:10px 12px;border-radius:999px;
+      background:#273244;color:#fff;font-size:13px;font-weight:bold;
+    }
+
+    .progress{
+      margin-top:14px;height:16px;background:#243041;
+      border-radius:999px;overflow:hidden;border:1px solid var(--line);
+    }
+    .bar{
+      height:100%;width:0%;
+      background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);
+      transition:width .35s ease;
+    }
+
+    .result{
+      margin-top:16px;padding:16px;border-radius:18px;display:none;line-height:1.6;
+    }
+    .result.safe{display:block;background:rgba(6,95,70,.92);border:1px solid rgba(34,197,94,.35)}
+    .result.warning{display:block;background:rgba(146,64,14,.92);border:1px solid rgba(245,158,11,.35)}
+    .result.danger{display:block;background:rgba(153,27,27,.92);border:1px solid rgba(239,68,68,.35)}
+    .result .score{font-size:32px;font-weight:bold;margin-bottom:6px}
+    .result ul{margin:10px 0 0 18px;padding:0}
+
+    .history-list{display:flex;flex-direction:column;gap:12px}
+    .history-item{
+      background:#1f2937;border:1px solid var(--line);
+      border-radius:16px;padding:14px;
+    }
+    .history-top{
+      display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;
+    }
+    .history-type{font-weight:bold}
+    .history-date{color:var(--muted);font-size:12px}
+    .history-score{font-size:13px;font-weight:bold;color:#fecaca}
+    .empty{
+      color:var(--muted);padding:16px;background:#1f2937;border-radius:16px;border:1px solid var(--line)
+    }
+
+    .profile-box{
+      background:#1f2937;border:1px solid var(--line);
+      border-radius:18px;padding:14px;margin-top:12px;
+    }
+
+    .bottom-nav{
+      position:fixed; left:50%; transform:translateX(-50%);
+      bottom:10px; width:min(440px, calc(100% - 20px));
+      background:rgba(15,23,42,.92);
+      border:1px solid var(--line);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      padding:8px;
+      z-index:30;
+      backdrop-filter: blur(10px);
+    }
+    .tab{
+      border:none;background:transparent;color:#cbd5e1;
+      padding:10px 6px;border-radius:18px;cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;gap:6px;
+      font-size:11px;font-weight:bold;
+    }
+    .tab .icon{font-size:18px}
+    .tab.active{
+      color:#fff;
+      background:linear-gradient(135deg,var(--red),var(--red2));
+    }
+
+    .small-note{color:#94a3b8;font-size:12px;margin-top:12px;text-align:center}
+
+    @media (max-width:420px){
+      .grid{grid-template-columns:1fr}
+      .row{grid-template-columns:1fr}
+      .brand h1{font-size:18px}
+      .hero h2{font-size:22px}
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">🛡️</div>
+        <div>
+          <h1>TrustCheck V2</h1>
+          <p>Mobile scam-checker prototype</p>
+        </div>
+      </div>
+      <div class="top-chip" id="topChecks">0 checks</div>
+    </div>
+
+    <div class="content">
+      <!-- HOME -->
+      <section id="home" class="page active">
+        <div class="hero">
+          <h2>Stay safe from scams</h2>
+          <p>
+            Check suspicious messages, fake websites, and keep your scam reports in one place.
+            This is your mobile app-style TrustCheck dashboard.
+          </p>
+
+          <div class="badges">
+            <span class="badge red">Never share OTP / UPI PIN</span>
+            <span class="badge amber">Avoid fake KYC / refund links</span>
+            <span class="badge green">Verify using official numbers</span>
+          </div>
+        </div>
+
+        <div class="section-title">Dashboard</div>
+        <div class="grid">
+          <div class="stat">
+            <span class="num" id="dashChecks">0</span>
+            <span class="label">Total Checks</span>
+          </div>
+          <div class="stat">
+            <span class="num" id="dashScams">0</span>
+            <span class="label">High-Risk Found</span>
+          </div>
+          <div class="stat">
+            <span class="num" id="dashReports">0</span>
+            <span class="label">Reports</span>
+          </div>
+          <div class="stat">
+            <span class="num">95%</span>
+            <span class="label">Protection</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Quick Safety Rules</h3>
+          <ul class="muted" style="margin:0 0 0 18px;padding:0">
+            <li>Never pay a “processing fee” for prizes or jobs.</li>
+            <li>Don’t click unknown links asking for login or KYC.</li>
+            <li>Bank staff will not ask for OTP, PIN, or passwords.</li>
+            <li>Use official apps and official helpline numbers only.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CHECK -->
+      <section id="check" class="page">
+        <div class="card">
+          <h3>AI Message Checker</h3>
+          <p class="muted">Paste a suspicious SMS, WhatsApp message, email, or text.</p>
+
+          <div class="examples">
+            <button onclick="fillExample('otp')">OTP Scam</button>
+            <button onclick="fillExample('lottery')">Lottery</button>
+            <button onclick="fillExample('kyc')">KYC Scam</button>
+            <button onclick="fillExample('job')">Job Scam</button>
+            <button onclick="fillExample('refund')">Refund Scam</button>
+          </div>
+
+          <textarea id="messageInput" placeholder="Paste suspicious message here..."></textarea>
+          <button class="btn" onclick="analyzeMessage()">🔍 Analyze Message</button>
+
+          <div class="progress"><div id="messageBar" class="bar"></div></div>
+          <div id="messageResult" class="result"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Website Checker</h3>
+          <p class="muted">Paste a domain or URL to estimate risk.</p>
+
+          <div class="row">
+            <input id="websiteInput" placeholder="Example: free-money-offer123.xyz" />
+            <select id="websiteType">
+              <option value="general">General website</option>
+              <option value="bank">Banking / payment website</option>
+              <option value="job">Job / offer website</option>
+            </select>
+          </div>
+
+          <button class="btn" onclick="analyzeWebsite()">🌐 Check Website</button>
+          <div class="progress"><div id="websiteBar" class="bar"></div></div>
+          <div id="websiteResult" class="result"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Screenshot Scanner (Prototype)</h3>
+          <p class="muted">Upload a screenshot now. Later we can add OCR to read text automatically.</p>
+          <input type="file" id="imageInput" accept="image/*" />
+          <button class="btn secondary" onclick="scanScreenshot()">📸 Scan Screenshot</button>
+          <div id="scannerResult" class="result"></div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="history" class="page">
+        <div class="card">
+          <h3>History</h3>
+          <p class="muted">Recent checks stored in your browser.</p>
+          <button class="btn secondary" onclick="clearHistory()">🗑️ Clear History</button>
+          <div id="historyList" class="history-list" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- REPORT -->
+      <section id="report" class="page">
+        <div class="card">
+          <h3>Report a Scam</h3>
+          <p class="muted">Log scam messages, fake websites, or suspicious calls.</p>
+
+          <div class="row">
+            <select id="reportType">
+              <option value="Message Scam">Message Scam</option>
+              <option value="Website Scam">Website Scam</option>
+              <option value="Call Scam">Call Scam</option>
+              <option value="Job Scam">Job Scam</option>
+              <option value="Bank / KYC Scam">Bank / KYC Scam</option>
+            </select>
+            <input id="reportTitle" placeholder="Short title of scam" />
+          </div>
+
+          <textarea id="reportDetails" placeholder="Describe the scam in detail..."></textarea>
+          <button class="btn" onclick="submitReport()">🚨 Submit Report</button>
+          <div id="reportResult" class="result"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="profile" class="page">
+        <div class="card">
+          <h3>Profile</h3>
+          <div class="profile-box">
+            <label class="muted">Name</label>
+            <input id="profileName" placeholder="Enter your name" />
+            <button class="btn" onclick="saveProfile()">💾 Save Profile</button>
+          </div>
+
+          <div class="profile-box">
+            <p><b>Plan:</b> Free Prototype User</p>
+            <p><b>Protection Level:</b> <span id="profileProtection">95%</span></p>
+            <p><b>Total Checks:</b> <span id="profileChecks">0</span></p>
+          </div>
+
+          <div class="profile-box">
+            <h3 style="margin-top:0">Next upgrades</h3>
+            <ul class="muted" style="margin:0 0 0 18px;padding:0">
+              <li>Add OCR for screenshot text extraction.</li>
+              <li>Connect a real AI API for smarter detection.</li>
+              <li>Convert this into an Android APK.</li>
+              <li>Add a backend + database for real reports.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="small-note">TrustCheck V2 • single-file mobile UI prototype</div>
+      </section>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="tab active" onclick="showPage('home', this)">
+        <span class="icon">🏠</span><span>Home</span>
+      </button>
+      <button class="tab" onclick="showPage('check', this)">
+        <span class="icon">🔍</span><span>Check</span>
+      </button>
+      <button class="tab" onclick="showPage('history', this)">
+        <span class="icon">📜</span><span>History</span>
+      </button>
+      <button class="tab" onclick="showPage('report', this)">
+        <span class="icon">🚨</span><span>Report</span>
+      </button>
+      <button class="tab" onclick="showPage('profile', this)">
+        <span class="icon">👤</span><span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const HISTORY_KEY = "trustcheck_history_v2";
+    const REPORTS_KEY = "trustcheck_reports_v2";
+    const PROFILE_KEY = "trustcheck_profile_v2";
+
+    let historyData = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+    let reportsData = JSON.parse(localStorage.getItem(REPORTS_KEY)) || [];
+    let profileData = JSON.parse(localStorage.getItem(PROFILE_KEY)) || { name: "Liya" };
+
+    function showPage(pageId, btn){
+      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      if(btn) btn.classList.add("active");
+    }
+
+    function fillExample(type){
+      const box = document.getElementById("messageInput");
+      if(type === "otp"){
+        box.value = "Your bank account will be blocked today. Share OTP immediately to verify your account.";
+      } else if(type === "lottery"){
+        box.value = "Congratulations! You won ₹50,000 lottery. Pay processing fee now to claim your prize.";
+      } else if(type === "kyc"){
+        box.value = "Dear customer, your KYC has expired. Click this link and update bank details urgently.";
+      } else if(type === "job"){
+        box.value = "Work from home and earn ₹5,000 daily. Pay registration fee and send your personal details now.";
+      } else if(type === "refund"){
+        box.value = "You are eligible for a UPI refund. Share your UPI PIN to complete the transfer.";
+      }
+    }
+
+    function analyzeMessage(){
+      const text = document.getElementById("messageInput").value.trim().toLowerCase();
+      const resultBox = document.getElementById("messageResult");
+      const bar = document.getElementById("messageBar");
+
+      if(!text){
+        resultBox.className = "result warning";
+        resultBox.innerHTML = `<div class="score">⚠️ No message entered</div><div>Paste a suspicious message first.</div>`;
+        bar.style.width = "0%";
+        return;
+      }
+
+      const rules = {
+        "otp": 28,
+        "password": 25,
+        "upi pin": 35,
+        "bank details": 24,
+        "send money": 18,
+        "processing fee": 22,
+        "lottery": 22,
+        "prize": 18,
+        "urgent": 12,
+        "verify": 10,
+        "kyc": 18,
+        "click this link": 18,
+        "click link": 15,
+        "refund": 12,
+        "job": 8,
+        "gift": 10,
+        "blocked": 10,
+        "winner": 15
+      };
+
+      let score = 0;
+      let reasons = [];
+
+      for(const key in rules){
+        if(text.includes(key)){
+          score += rules[key];
+          reasons.push(`Detected risky phrase: "${key}"`);
+        }
+      }
+
+      if(text.includes("₹") || text.includes("rs")){
+        score += 6;
+        reasons.push("Mentions money amount");
+      }
+
+      if(text.includes("immediately") || text.includes("today")){
+        score += 8;
+        reasons.push("Creates urgency");
+      }
+
+      if(text.includes("share") && (text.includes("otp") || text.includes("pin") || text.includes("password"))){
+        score += 15;
+        reasons.push("Asks you to share sensitive information");
+      }
+
+      if(score > 100) score = 100;
+      bar.style.width = score + "%";
+
+      let level = "safe";
+      let title = "✅ Looks Safer";
+      let advice = "No major scam signs were found. Still verify the sender before trusting it.";
+      let category = "Normal";
+
+      if(score >= 65){
+        level = "danger";
+        title = "🚨 High Risk Scam";
+        advice = "Do not reply. Do not share OTP, UPI PIN, passwords, or money. Block the sender and verify through official channels.";
+        category = "Likely Financial / Phishing Scam";
+      } else if(score >= 30){
+        level = "warning";
+        title = "⚠️ Suspicious Message";
+        advice = "This message has warning signs. Verify the sender and avoid clicking links or sharing information.";
+        category = "Suspicious / Possible Scam";
+      }
+
+      resultBox.className = "result " + level;
+      resultBox.innerHTML = `
+        <div class="score">${score}/100</div>
+        <h3>${title}</h3>
+        <p><b>Category:</b> ${category}</p>
+        <p><b>Why it looks risky:</b></p>
+        <ul>${reasons.length ? reasons.map(r => `<li>${r}</li>`).join("") : "<li>No major risky pattern detected</li>"}</ul>
+        <p><b>Advice:</b> ${advice}</p>
+      `;
+
+      addHistory({
+        type: "Message Check",
+        input: text,
+        score,
+        category,
+        reasons
+      });
+    }
+
+    function analyzeWebsite(){
+      const site = document.getElementById("websiteInput").value.trim().toLowerCase();
+      const type = document.getElementById("websiteType").value;
+      const resultBox = document.getElementById("websiteResult");
+      const bar = document.getElementById("websiteBar");
+
+      if(!site){
+        resultBox.className = "result warning";
+        resultBox.innerHTML = `<div class="score">⚠️ No website entered</div><div>Paste a domain or URL first.</div>`;
+        bar.style.width = "0%";
+        return;
+      }
+
+      let score = 0;
+      let reasons = [];
+
+      const riskyWords = ["free", "winner", "prize", "gift", "login", "verify", "kyc", "bank", "money", "refund"];
+      riskyWords.forEach(word => {
+        if(site.includes(word)){
+          score += 12;
+          reasons.push(`Contains suspicious word: "${word}"`);
+        }
+      });
+
+      if(site.includes(".xyz") || site.includes(".top") || site.includes(".click") || site.includes(".loan")){
+        score += 20;
+        reasons.push("Uses a suspicious domain extension");
+      }
+
+      const hyphenCount = (site.match(/-/g) || []).length;
+      if(hyphenCount >= 2){
+        score += 12;
+        reasons.push("Too many hyphens in the domain");
+      }
+
+      if(site.length > 35){
+        score += 8;
+        reasons.push("Domain / URL is unusually long");
+      }
+
+      if(type === "bank" && !site.includes("https")){
+        score += 10;
+        reasons.push("Banking site should be checked carefully if not using a secure-looking URL");
+      }
+
+      if(type === "job" && (site.includes("register") || site.includes("pay"))){
+        score += 12;
+        reasons.push("Job site asks for registration/payment-like wording");
+      }
+
+      if(score > 100) score = 100;
+      bar.style.width = score + "%";
+
+      let level = "safe";
+      let title = "✅ No major warning found";
+      let advice = "Still verify the website manually before entering passwords or payment information.";
+      let category = "Normal website";
+
+      if(score >= 60){
+        level = "danger";
+        title = "🚨 High Risk Website";
+        advice = "Do not log in, do not enter OTP, passwords, or payment details. Verify the real official domain.";
+        category = "Likely phishing / fake website";
+      } else if(score >= 25){
+        level = "warning";
+        title = "⚠️ Suspicious Website";
+        advice = "This website has warning signs. Double-check the domain and avoid sharing sensitive data.";
+        category = "Suspicious website";
+      }
+
+      resultBox.className = "result " + level;
+      resultBox.innerHTML = `
+        <div class="score">${score}/100</div>
+        <h3>${title}</h3>
+        <p><b>Category:</b> ${category}</p>
+        <ul>${reasons.length ? reasons.map(r => `<li>${r}</li>`).join("") : "<li>No obvious scam pattern found</li>"}</ul>
+        <p><b>Advice:</b> ${advice}</p>
+      `;
+
+      addHistory({
+        type: "Website Check",
+        input: site,
+        score,
+        category,
+        reasons
+      });
+    }
+
+    function scanScreenshot(){
+      const file = document.getElementById("imageInput").files[0];
+      const resultBox = document.getElementById("scannerResult");
+
+      if(!file){
+        resultBox.className = "result warning";
+        resultBox.innerHTML = `<div class="score">⚠️ No image selected</div><div>Please upload a screenshot first.</div>`;
+        return;
+      }
+
+      resultBox.className = "result safe";
+      resultBox.innerHTML = `
+        <div class="score">📸 Screenshot received</div>
+        <p>This is the OCR-ready section. Later we can connect OCR so the app extracts text from the screenshot and runs scam analysis automatically.</p>
+        <p><b>Uploaded file:</b> ${file.name}</p>
+      `;
+
+      addHistory({
+        type: "Screenshot Upload",
+        input: file.name,
+        score: 0,
+        category: "OCR placeholder",
+        reasons: ["Screenshot uploaded for future OCR analysis"]
+      });
+    }
+
+    function submitReport(){
+      const type = document.getElementById("reportType").value;
+      const title = document.getElementById("reportTitle").value.trim();
+      const details = document.getElementById("reportDetails").value.trim();
+      const resultBox = document.getElementById("reportResult");
+
+      if(!title || !details){
+        resultBox.className = "result warning";
+        resultBox.innerHTML = `<div class="score">⚠️ Missing details</div><div>Please enter a title and scam details before submitting.</div>`;
+        return;
+      }
+
+      const report = { type, title, details, date: new Date().toLocaleString() };
+      reportsData.push(report);
+      localStorage.setItem(REPORTS_KEY, JSON.stringify(reportsData));
+      updateDashboard();
+
+      resultBox.className = "result safe";
+      resultBox.innerHTML = `
+        <div class="score">✅ Report Saved</div>
+        <p><b>Type:</b> ${type}</p>
+        <p><b>Title:</b> ${title}</p>
+        <p>Your report has been saved in this browser prototype.</p>
+      `;
+
+      document.getElementById("reportTitle").value = "";
+      document.getElementById("reportDetails").value = "";
+    }
+
+    function saveProfile(){
+      const name = document.getElementById("profileName").value.trim();
+      if(!name) return;
+      profileData.name = name;
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profileData));
+      loadProfile();
+      alert("Profile saved.");
+    }
+
+    function loadProfile(){
+      document.getElementById("profileName").value = profileData.name || "";
+      document.getElementById("profileChecks").textContent = historyData.length;
+      document.getElementById("profileProtection").textContent = "95%";
+    }
+
+    function addHistory(item){
+      historyData.unshift({ ...item, date: new Date().toLocaleString() });
+      if(historyData.length > 30) historyData = historyData.slice(0,30);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyData));
+      updateDashboard();
+      renderHistory();
+      loadProfile();
+    }
+
+    function renderHistory(){
+      const list = document.getElementById("historyList");
+      if(historyData.length === 0){
+        list.innerHTML = `<div class="empty">No history yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = historyData.map(item => `
+        <div class="history-item">
+          <div class="history-top">
+            <div class="history-type">${item.type}</div>
+            <div class="history-date">${item.date}</div>
+          </div>
+          <div class="history-score">Score: ${item.score}/100 • ${item.category}</div>
+          <div class="muted" style="margin-top:8px;">${escapeHtml(item.input).slice(0,180)}</div>
+        </div>
+      `).join("");
+    }
+
+    function clearHistory(){
+      if(!confirm("Clear all TrustCheck history from this browser?")) return;
+      historyData = [];
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyData));
+      updateDashboard();
+      renderHistory();
+      loadProfile();
+    }
+
+    function updateDashboard(){
+      const totalChecks = historyData.filter(item => item.type !== "Screenshot Upload").length;
+      const highRisk = historyData.filter(item => item.score >= 60).length;
+      const totalReports = reportsData.length;
+
+      document.getElementById("topChecks").textContent = totalChecks + " checks";
+      document.getElementById("dashChecks").textContent = totalChecks;
+      document.getElementById("dashScams").textContent = highRisk;
+      document.getElementById("dashReports").textContent = totalReports;
+    }
+
+    function escapeHtml(str){
+      return str
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    updateDashboard();
+    renderHistory();
+    loadProfile();
+  </script>
+</body>
+</html>
